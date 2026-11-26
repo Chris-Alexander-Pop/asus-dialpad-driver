@@ -1,6 +1,8 @@
 [Unit]
 Description=Asus DialPad Driver
-StartLimitBurst=20
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitBurst=3
 StartLimitIntervalSec=300
 
 [Service]
@@ -8,17 +10,13 @@ Type=simple
 ExecStart=$INSTALL_DIR_PATH/.env/bin/python3 $INSTALL_DIR_PATH/dialpad.py $LAYOUT_NAME $CONFIG_FILE_DIR_PATH
 TimeoutSec=5
 Restart=on-failure
-RestartSec=1
+RestartSec=5
 # The script logs to the journal directly
 StandardOutput=null
 StandardError=null
-Environment="DISPLAY=$DISPLAY"
-Environment="WAYLAND_DISPLAY=$WAYLAND_DISPLAY"
-Environment="DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS"
-Environment="XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"
-Environment="XDG_SESSION_TYPE=$XDG_SESSION_TYPE"
+# The graphical session imports WAYLAND_DISPLAY. Do not bake it at install time.
 Environment="PATH=/usr/sbin:/usr/bin:/bin"
 $LOG_ENV_LINE
 
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target

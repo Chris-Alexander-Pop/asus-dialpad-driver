@@ -459,7 +459,23 @@ def signal_handler(sig, frame):
     log.info("Exiting...")
     app.quit()
 
+def wayland_ready():
+    if os.environ.get("XDG_SESSION_TYPE") != "wayland":
+        return True
+    runtime = os.environ.get("XDG_RUNTIME_DIR")
+    display = os.environ.get("WAYLAND_DISPLAY")
+    if not runtime or not display:
+        log.error("Wayland session is missing XDG_RUNTIME_DIR or WAYLAND_DISPLAY")
+        return False
+    socket_path = os.path.join(runtime, display)
+    if os.path.exists(socket_path):
+        return True
+    log.error("Wayland display is not ready: %s", socket_path)
+    return False
+
 if __name__ == "__main__":
+    if not wayland_ready():
+        sys.exit(1)
     app = QApplication(sys.argv)
     window = FloatingWindow()
 
